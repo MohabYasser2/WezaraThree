@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسأل تحوت - إله الحكمة | Ask Thoth - God of Wisdom</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <button class="btn btn-secondary" onclick="history.back()" style="padding: 8px 16px;">
+                <span style="font-size: 16px;">←</span>
+            </button>
+            <h1 class="app-title">اسأل تحوت</h1>
+            <div class="profile-icon" onclick="location.href='settings.html'">
+                <span style="font-size: 20px;">👤</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Thoth Introduction -->
+            <div class="thoth-hero text-center mb-3">
+                <div class="character-avatar scale-in" style="width: 120px; height: 120px; margin: 0 auto 20px; font-size: 60px; background: linear-gradient(135deg, var(--sunshine-gold), var(--sky-blue));">
+                    🧙‍♂️
+                </div>
+                <h2 class="mb-2">مرحباً! أنا تحوت، إله الحكمة المصري القديم</h2>
+                <p class="text-light" style="font-size: 16px; line-height: 1.6;">
+                    سأكون دليلك في رحلة عبر التاريخ المصري العريق. اختر عصراً تاريخياً لتلتقي بشخصياته المميزة وتتعلم من قصصهم المذهلة.
+                </p>
+            </div>
+
+            <!-- Era Selection -->
+            <div class="era-selection mb-3">
+                <h3 class="mb-2">🏛️ اختر العصر التاريخي</h3>
+                <div class="carousel">
+                    <div class="carousel-item">
+                        <div class="card era-card fade-in" data-era="pharaonic" onclick="showEraCharacters('pharaonic')">
+                            <div class="era-icon" style="font-size: 48px; margin-bottom: 16px;">🏺</div>
+                            <h4 style="color: var(--sunshine-gold);">العصر الفرعوني</h4>
+                            <p class="text-light">7000 ق.م - 30 ق.م</p>
+                            <p style="font-size: 14px; margin-top: 12px;">
+                                اكتشف حضارة الفراعنة العظيمة، بناة الأهرامات وملوك النيل الخالدين
+                            </p>
+                            <div class="era-stats mt-2">
+                                <span class="badge">4 شخصيات</span>
+                                <span class="badge">20 قصة</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-item">
+                        <div class="card era-card fade-in" data-era="islamic" onclick="showEraCharacters('islamic')">
+                            <div class="era-icon" style="font-size: 48px; margin-bottom: 16px;">🕌</div>
+                            <h4 style="color: var(--leaf-green);">العصر الإسلامي</h4>
+                            <p class="text-light">641 م - 1517 م</p>
+                            <p style="font-size: 14px; margin-top: 12px;">
+                                تعرف على الفاتحين والقادة المسلمين الذين أثروا في تاريخ مصر
+                            </p>
+                            <div class="era-stats mt-2">
+                                <span class="badge">5 شخصيات</span>
+                                <span class="badge">15 قصة</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-item">
+                        <div class="card era-card fade-in" data-era="modern" onclick="showEraCharacters('modern')">
+                            <div class="era-icon" style="font-size: 48px; margin-bottom: 16px;">🏛️</div>
+                            <h4 style="color: var(--coral-red);">العصر الحديث</h4>
+                            <p class="text-light">1805 م - اليوم</p>
+                            <p style="font-size: 14px; margin-top: 12px;">
+                                اكتشف قادة مصر الحديثة ورواد النهضة المصرية المعاصرة
+                            </p>
+                            <div class="era-stats mt-2">
+                                <span class="badge">6 شخصيات</span>
+                                <span class="badge">25 قصة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Characters -->
+            <div class="featured-section mb-3">
+                <h3 class="mb-2">⭐ الشخصيات المميزة اليوم</h3>
+                <div class="grid grid-2" id="featured-characters">
+                    <div class="character-card" onclick="showCharacterDetail('cleopatra')">
+                        <div class="character-avatar">👑</div>
+                        <h4 class="character-name">كليوباترا السابعة</h4>
+                        <p class="character-era">العصر الفرعوني</p>
+                        <p class="character-bio">آخر ملكات مصر الفرعونية وأشهرهن في التاريخ</p>
+                        <div class="character-stats">
+                            <span class="stat-item">🎯 دقة 95%</span>
+                            <span class="stat-item">💬 1.2k محادثة</span>
+                        </div>
+                    </div>
+                    
+                    <div class="character-card" onclick="showCharacterDetail('saladin')">
+                        <div class="character-avatar">⚔️</div>
+                        <h4 class="character-name">صلاح الدين الأيوبي</h4>
+                        <p class="character-era">العصر الإسلامي</p>
+                        <p class="character-bio">البطل المسلم محرر القدس من الصليبيين</p>
+                        <div class="character-stats">
+                            <span class="stat-item">🎯 دقة 98%</span>
+                            <span class="stat-item">💬 2.1k محادثة</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3 class="mb-2">🚀 إجراءات سريعة</h3>
+                <div class="grid grid-2">
+                    <button class="btn btn-primary btn-large" onclick="randomCharacterMeeting()">
+                        <span class="btn-icon">🎲</span>
+                        لقاء عشوائي
+                    </button>
+                    <button class="btn btn-secondary btn-large" onclick="location.href='chat.html'">
+                        <span class="btn-icon">💬</span>
+                        آخر محادثة
+                    </button>
+                    <button class="btn btn-success btn-large" onclick="timeTravel()">
+                        <span class="btn-icon">⏰</span>
+                        آلة الزمن
+                    </button>
+                    <button class="btn btn-danger btn-large" onclick="location.href='games.html'">
+                        <span class="btn-icon">🧠</span>
+                        تحدي سريع
+                    </button>
+                </div>
+            </div>
+
+            <!-- Thoth's Tips -->
+            <div class="tips-section mt-3">
+                <div class="card" style="background: linear-gradient(135deg, rgba(90, 177, 227, 0.1), rgba(247, 201, 72, 0.1)); border: 2px solid var(--sky-blue);">
+                    <div style="display: flex; align-items: center; margin-bottom: 12px;">
+                        <span style="font-size: 24px; margin-left: 12px;">💡</span>
+                        <h4>نصيحة تحوت اليوم</h4>
+                    </div>
+                    <p style="font-style: italic; color: var(--text-dark);">
+                        "التاريخ ليس مجرد قصص من الماضي، بل دروس للحاضر ومرشد للمستقبل. كل شخصية تاريخية لها حكمة تعلمها إياك!"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">الرئيسية</span>
+        </a>
+        <a href="search.html" class="nav-item">
+            <div class="nav-icon">🔍</div>
+            <span class="nav-label">البحث</span>
+        </a>
+        <a href="achievements.html" class="nav-item">
+            <div class="nav-icon">🏆</div>
+            <span class="nav-label">الإنجازات</span>
+        </a>
+        <a href="settings.html" class="nav-item">
+            <div class="nav-icon">⚙️</div>
+            <span class="nav-label">الإعدادات</span>
+        </a>
+    </nav>
+
+    <!-- Additional Styles for This Page -->
+    <style>
+        .era-card {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            min-height: 200px;
+            transition: all 0.4s ease;
+        }
+        
+        .era-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .era-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .era-card:hover::before {
+            opacity: 1;
+        }
+        
+        .badge {
+            background: var(--sky-blue);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            margin-right: 8px;
+            font-weight: 600;
+        }
+        
+        .character-stats {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            background: rgba(90, 177, 227, 0.1);
+            color: var(--sky-blue);
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 10px;
+            margin-right: 8px;
+            font-weight: 500;
+        }
+        
+        .thoth-hero {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(90, 177, 227, 0.05), rgba(247, 201, 72, 0.05));
+            border-radius: var(--border-radius);
+            margin-bottom: 24px;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .character-avatar {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+
+    <!-- JavaScript for This Page -->
+    <script>
+        function showEraCharacters(era) {
+            // Show loading
+            document.querySelector('.main-content').style.opacity = '0.7';
+            
+            setTimeout(() => {
+                // Navigate to characters page with era filter
+                window.location.href = `characters.html?era=${era}`;
+            }, 300);
+        }
+        
+        function showCharacterDetail(characterId) {
+            window.location.href = `character-detail.html?id=${characterId}`;
+        }
+        
+        function randomCharacterMeeting() {
+            const characters = ['cleopatra', 'saladin', 'nasser', 'tutankhamun', 'ibn-tulun'];
+            const randomChar = characters[Math.floor(Math.random() * characters.length)];
+            
+            // Show animation
+            const btn = event.target;
+            btn.innerHTML = '<span class="loading-spinner" style="width: 20px; height: 20px;"></span> جاري البحث...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                showCharacterDetail(randomChar);
+            }, 1500);
+        }
+        
+        function timeTravel() {
+            alert('🕰️ آلة الزمن قادمة قريباً! ستتمكن من السفر عبر العصور التاريخية المختلفة');
+        }
+        
+        // Page animations
+        window.addEventListener('load', () => {
+            const cards = document.querySelectorAll('.era-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+        
+        // Initialize cards as hidden for animation
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.era-card');
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'all 0.5s ease';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محادثة مع الشخصية التاريخية | AI Chat</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+</head>
+<body>
+    <!-- Chat Header -->
+    <header class="header">
+        <div class="header-content">
+            <button class="btn btn-secondary" onclick="history.back()" style="padding: 8px 16px;">
+                <span style="font-size: 16px;">←</span>
+            </button>
+            <div class="chat-header-info">
+                <div class="character-avatar" style="width: 35px; height: 35px; font-size: 16px;" id="chat-character-avatar">
+                    👑
+                </div>
+                <div class="chat-info" style="margin-right: 12px;">
+                    <h3 style="font-size: 16px; margin: 0;" id="chat-character-name">كليوباترا السابعة</h3>
+                    <p style="font-size: 12px; margin: 0; opacity: 0.8;" id="chat-character-status">متصلة الآن</p>
+                </div>
+            </div>
+            <div class="chat-actions">
+                <button class="btn btn-secondary" onclick="toggleVoice()" style="padding: 8px; border-radius: 50%; width: 40px; height: 40px;">
+                    <span id="voice-icon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Era Context Switcher -->
+    <div class="era-switcher" style="background: var(--ivory-white); padding: 12px 16px; border-bottom: 1px solid #eee;">
+        <div class="container">
+            <p style="font-size: 14px; margin: 0 0 8px 0; color: var(--text-light);">السياق التاريخي الحالي:</p>
+            <select id="era-context" class="era-select" onchange="changeEraContext()">
+                <option value="pharaonic">العصر الفرعوني (30 ق.م - 7000 ق.م)</option>
+                <option value="islamic">العصر الإسلامي (641 م - 1517 م)</option>
+                <option value="modern">العصر الحديث (1805 م - اليوم)</option>
+                <option value="general">معلومات عامة</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Chat Messages Container -->
+    <main class="chat-container" id="chat-container">
+        <!-- Welcome Message -->
+        <div class="chat-message ai fade-in-up">
+            <div class="message-avatar">
+                <div class="character-avatar" style="width: 32px; height: 32px; font-size: 14px;">👑</div>
+            </div>
+            <div class="chat-bubble ai">
+                <div class="message-content">
+                    مرحباً! أنا كليوباترا السابعة، آخر ملكات مصر الفرعونية. أنا هنا لأجيب على جميع أسئلتك حول حياتي وعصري والحضارة المصرية القديمة. ما الذي تود معرفته؟
+                </div>
+                <div class="message-time">قبل دقيقة</div>
+                <div class="message-actions">
+                    <button class="action-btn" onclick="speakMessage(this)" title="استمع للرسالة">
+                        <span>🔊</span>
+                    </button>
+                    <button class="action-btn" onclick="translateMessage(this)" title="ترجم">
+                        <span>🌐</span>
+                    </button>
+                    <button class="action-btn" onclick="likeMessage(this)" title="أعجبني">
+                        <span>👍</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-message user fade-in-up">
+            <div class="chat-bubble user">
+                <div class="message-content">
+                    مرحباً كليوباترا! أريد أن أعرف عن حياتك في القصر الملكي
+                </div>
+                <div class="message-time">الآن</div>
+            </div>
+        </div>
+
+        <div class="chat-message ai fade-in-up">
+            <div class="message-avatar">
+                <div class="character-avatar" style="width: 32px; height: 32px; font-size: 14px;">👑</div>
+            </div>
+            <div class="chat-bubble ai">
+                <div class="message-content">
+                    سؤال رائع! 🏰 كانت حياتي في القصر الملكي في الإسكندرية مليئة بالفخامة والمسؤوليات. كان قصري يطل على البحر المتوسط ويضم مكتبة الإسكندرية الشهيرة. كنت أتحدث تسع لغات وأدرس الفلسفة والرياضيات والفلك. هل تريد معرفة المزيد عن يوم عادي في حياتي؟
+                </div>
+                <div class="message-time">الآن</div>
+                <div class="message-actions">
+                    <button class="action-btn" onclick="speakMessage(this)" title="استمع للرسالة">
+                        <span>🔊</span>
+                    </button>
+                    <button class="action-btn" onclick="translateMessage(this)" title="ترجم">
+                        <span>🌐</span>
+                    </button>
+                    <button class="action-btn" onclick="likeMessage(this)" title="أعجبني">
+                        <span>👍</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator hidden" id="typing-indicator">
+            <div class="message-avatar">
+                <div class="character-avatar" style="width: 32px; height: 32px; font-size: 14px;">👑</div>
+            </div>
+            <div class="typing-bubble">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chat Input -->
+    <div class="chat-input-container">
+        <div class="input-wrapper">
+            <!-- Quick Suggestions -->
+            <div class="quick-suggestions" id="quick-suggestions">
+                <button class="suggestion-btn" onclick="sendQuickMessage('ما هي أهم إنجازاتك؟')">
+                    أهم إنجازاتك
+                </button>
+                <button class="suggestion-btn" onclick="sendQuickMessage('كيف كانت علاقتك بيوليوس قيصر؟')">
+                    علاقتك بقيصر
+                </button>
+                <button class="suggestion-btn" onclick="sendQuickMessage('ما هي قصة وفاتك؟')">
+                    قصة وفاتك
+                </button>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="input-area">
+                <button class="attachment-btn" onclick="showAttachmentOptions()" title="إرفاق">
+                    <span>📎</span>
+                </button>
+                <input type="text" class="chat-input" id="chat-input" 
+                       placeholder="اكتب سؤالك هنا..." 
+                       onkeypress="handleKeyPress(event)"
+                       oninput="handleInputChange()">
+                <button class="emoji-btn" onclick="toggleEmojiPicker()" title="إيموجي">
+                    <span>😊</span>
+                </button>
+                <button class="voice-btn" onclick="toggleVoiceInput()" title="تسجيل صوتي" id="voice-input-btn">
+                    <span>🎤</span>
+                </button>
+                <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+                    <span>📤</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Emoji Picker -->
+    <div class="emoji-picker hidden" id="emoji-picker">
+        <div class="emoji-categories">
+            <button class="emoji-category active" data-category="faces">😊</button>
+            <button class="emoji-category" data-category="gestures">👍</button>
+            <button class="emoji-category" data-category="objects">📚</button>
+            <button class="emoji-category" data-category="symbols">❤️</button>
+        </div>
+        <div class="emoji-grid" id="emoji-grid">
+            <!-- Emojis will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">الرئيسية</span>
+        </a>
+        <a href="search.html" class="nav-item">
+            <div class="nav-icon">🔍</div>
+            <span class="nav-label">البحث</span>
+        </a>
+        <a href="achievements.html" class="nav-item">
+            <div class="nav-icon">🏆</div>
+            <span class="nav-label">الإنجازات</span>
+        </a>
+        <a href="settings.html" class="nav-item">
+            <div class="nav-icon">⚙️</div>
+            <span class="nav-label">الإعدادات</span>
+        </a>
+    </nav>
+
+    <!-- Additional Styles for Chat -->
+    <style>
+        .chat-container {
+            padding: 16px;
+            padding-bottom: 120px;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .chat-message {
+            display: flex;
+            margin-bottom: 16px;
+            align-items: flex-start;
+        }
+
+        .chat-message.user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .chat-message.user .message-avatar {
+            display: none;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .chat-bubble.ai {
+            background: linear-gradient(135deg, var(--sky-blue), #4A9FD9);
+            color: white;
+            border-bottom-left-radius: 6px;
+        }
+
+        .chat-bubble.user {
+            background: linear-gradient(135deg, var(--leaf-green), #5BB85C);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
+
+        .message-content {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            text-align: right;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            justify-content: flex-end;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 12px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .era-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input-container {
+            position: fixed;
+            bottom: 80px;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #eee;
+            padding: 12px 16px;
+            z-index: 100;
+        }
+
+        .input-wrapper {
+            max-width: 100%;
+        }
+
+        .quick-suggestions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding: 4px 0;
+        }
+
+        .suggestion-btn {
+            background: var(--ivory-white);
+            border: 1px solid var(--sky-blue);
+            color: var(--sky-blue);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .suggestion-btn:hover {
+            background: var(--sky-blue);
+            color: white;
+        }
+
+        .input-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f8f9fa;
+            border-radius: 24px;
+            padding: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+            resize: none;
+            max-height: 80px;
+        }
+
+        .attachment-btn, .emoji-btn, .voice-btn, .send-btn {
+            border: none;
+            background: transparent;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+        }
+
+        .send-btn {
+            background: var(--sunshine-gold);
+            color: white;
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-btn:enabled:hover {
+            transform: scale(1.1);
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .typing-bubble {
+            background: #e9ecef;
+            padding: 16px;
+            border-radius: 18px;
+            border-bottom-left-radius: 6px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: #6c757d;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .emoji-picker {
+            position: fixed;
+            bottom: 160px;
+            left: 16px;
+            right: 16px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 16px;
+            z-index: 200;
+        }
+
+        .emoji-categories {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+        }
+
+        .emoji-category {
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .emoji-category.active {
+            background: var(--sky-blue);
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .emoji-item {
+            padding: 8px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .emoji-item:hover {
+            background: #f8f9fa;
+            transform: scale(1.2);
+        }
+
+        .voice-recording {
+            background: var(--coral-red) !important;
+            animation: pulse 1s infinite;
+        }
+
+        @media (max-width: 480px) {
+            .chat-bubble {
+                max-width: 85%;
+            }
+            
+            .quick-suggestions {
+                gap: 6px;
+            }
+            
+            .suggestion-btn {
+                font-size: 11px;
+                padding: 4px 8px;
+            }
+        }
+    </style>
+
+    <!-- JavaScript for Chat Functionality -->
+    <script>
+        let isVoiceEnabled = true;
+        let isRecording = false;
+        let currentEra = 'pharaonic';
+        
+        const emojiCategories = {
+            faces: ['😊', '😍', '😂', '😢', '😮', '😎', '🤔', '😇'],
+            gestures: ['👍', '👎', '👋', '🙏', '👏', '✋', '👌', '✌️'],
+            objects: ['📚', '🏺', '👑', '⚔️', '🏛️', '📜', '🗝️', '💎'],
+            symbols: ['❤️', '💙', '💚', '💛', '⭐', '✨', '🔥', '💫']
+        };
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function handleInputChange() {
+            const input = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.disabled = !input.value.trim();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            input.value = '';
+            document.getElementById('send-btn').disabled = true;
+
+            // Show typing indicator
+            showTypingIndicator();
+
+            // Simulate AI response
+            setTimeout(() => {
+                hideTypingIndicator();
+                const aiResponse = generateAIResponse(message);
+                addMessage(aiResponse, 'ai');
+            }, 1500 + Math.random() * 1000);
+        }
+
+        function sendQuickMessage(message) {
+            document.getElementById('chat-input').value = message;
+            sendMessage();
+        }
+
+        function addMessage(content, type) {
+            const container = document.getElementById('chat-container');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `chat-message ${type} fade-in-up`;
+            
+            const currentTime = new Date().toLocaleTimeString('ar-EG', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+
+            if (type === 'ai') {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <div class="character-avatar" style="width: 32px; height: 32px; font-size: 14px;">👑</div>
+                    </div>
+                    <div class="chat-bubble ai">
+                        <div class="message-content">${content}</div>
+                        <div class="message-time">${currentTime}</div>
+                        <div class="message-actions">
+                            <button class="action-btn" onclick="speakMessage(this)" title="استمع للرسالة">
+                                <span>🔊</span>
+                            </button>
+                            <button class="action-btn" onclick="translateMessage(this)" title="ترجم">
+                                <span>🌐</span>
+                            </button>
+                            <button class="action-btn" onclick="likeMessage(this)" title="أعجبني">
+                                <span>👍</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="chat-bubble user">
+                        <div class="message-content">${content}</div>
+                        <div class="message-time">${currentTime}</div>
+                    </div>
+                `;
+            }
+
+            // Remove typing indicator if exists
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator && !typingIndicator.classList.contains('hidden')) {
+                typingIndicator.remove();
+            }
+
+            container.insertBefore(messageDiv, typingIndicator);
+            scrollToBottom();
+        }
+
+        function generateAIResponse(userMessage) {
+            const responses = [
+                "هذا سؤال ممتاز! في عصري كملكة مصر، كنت أواجه تحديات كبيرة. دعني أخبرك المزيد...",
+                "أقدر فضولك للتعلم! 🏺 في الحضارة المصرية القديمة، كان لدينا تقاليد عريقة...",
+                "سؤال مثير للاهتمام! كوني آخر الفراعنة، شهدت نهاية عصر وبداية آخر...",
+                "رائع أن تسأل عن هذا! 👑 كانت مسؤولياتي كملكة تشمل الحكم والدبلوماسية والحفاظ على الثقافة المصرية...",
+                "هذا يذكرني بذكرى جميلة من قصري في الإسكندرية! ✨ كنت أحب قضاء الوقت في المكتبة..."
+            ];
+
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('chat-container');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'typing-indicator';
+            typingDiv.id = 'typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">
+                    <div class="character-avatar" style="width: 32px; height: 32px; font-size: 14px;">👑</div>
+                </div>
+                <div class="typing-bubble">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('chat-container');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function toggleVoice() {
+            isVoiceEnabled = !isVoiceEnabled;
+            const icon = document.getElementById('voice-icon');
+            icon.textContent = isVoiceEnabled ? '🔊' : '🔇';
+        }
+
+        function speakMessage(button) {
+            if (!isVoiceEnabled) return;
+            
+            const messageContent = button.closest('.chat-bubble').querySelector('.message-content').textContent;
+            
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(messageContent);
+                utterance.lang = 'ar-EG';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+                
+                button.style.background = 'rgba(255, 255, 255, 0.4)';
+                setTimeout(() => {
+                    button.style.background = 'rgba(255, 255, 255, 0.2)';
+                }, 2000);
+            }
+        }
+
+        function translateMessage(button) {
+            // Simple translation simulation
+            const messageElement = button.closest('.chat-bubble').querySelector('.message-content');
+            const currentText = messageElement.textContent;
+            
+            if (currentText.includes('Hello') || currentText.includes('I am')) {
+                messageElement.textContent = "مرحباً! أنا كليوباترا السابعة...";
+            } else {
+                messageElement.textContent = "Hello! I am Cleopatra VII...";
+            }
+        }
+
+        function likeMessage(button) {
+            button.innerHTML = '<span>❤️</span>';
+            button.style.background = 'rgba(255, 255, 255, 0.4)';
+            setTimeout(() => {
+                button.innerHTML = '<span>👍</span>';
+                button.style.background = 'rgba(255, 255, 255, 0.2)';
+            }, 2000);
+        }
+
+        function changeEraContext() {
+            const select = document.getElementById('era-context');
+            currentEra = select.value;
+            
+            const contextMessage = `تم تغيير السياق التاريخي إلى: ${select.options[select.selectedIndex].text}`;
+            addMessage(contextMessage, 'ai');
+        }
+
+        function toggleEmojiPicker() {
+            const picker = document.getElementById('emoji-picker');
+            picker.classList.toggle('hidden');
+            
+            if (!picker.classList.contains('hidden')) {
+                populateEmojis('faces');
+            }
+        }
+
+        function populateEmojis(category) {
+            const grid = document.getElementById('emoji-grid');
+            const emojis = emojiCategories[category] || emojiCategories.faces;
+            
+            grid.innerHTML = emojis.map(emoji => 
+                `<button class="emoji-item" onclick="insertEmoji('${emoji}')">${emoji}</button>`
+            ).join('');
+            
+            // Update active category
+            document.querySelectorAll('.emoji-category').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+        }
+
+        function insertEmoji(emoji) {
+            const input = document.getElementById('chat-input');
+            input.value += emoji;
+            input.focus();
+            handleInputChange();
+        }
+
+        function toggleVoiceInput() {
+            const btn = document.getElementById('voice-input-btn');
+            
+            if (!isRecording) {
+                startVoiceRecording(btn);
+            } else {
+                stopVoiceRecording(btn);
+            }
+        }
+
+        function startVoiceRecording(btn) {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                
+                recognition.lang = 'ar-EG';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                
+                recognition.onstart = () => {
+                    isRecording = true;
+                    btn.classList.add('voice-recording');
+                    btn.innerHTML = '<span>⏹️</span>';
+                };
+                
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    document.getElementById('chat-input').value = transcript;
+                    handleInputChange();
+                };
+                
+                recognition.onend = () => {
+                    stopVoiceRecording(btn);
+                };
+                
+                recognition.onerror = () => {
+                    stopVoiceRecording(btn);
+                    alert('حدث خطأ في التسجيل الصوتي');
+                };
+                
+                recognition.start();
+            } else {
+                alert('التسجيل الصوتي غير مدعوم في هذا المتصفح');
+            }
+        }
+
+        function stopVoiceRecording(btn) {
+            isRecording = false;
+            btn.classList.remove('voice-recording');
+            btn.innerHTML = '<span>🎤</span>';
+        }
+
+        function showAttachmentOptions() {
+            alert('خيارات الإرفاق قادمة قريباً! 📎');
+        }
+
+        // Initialize emoji categories
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.emoji-category').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    populateEmojis(btn.dataset.category);
+                });
+            });
+            
+            // Hide emoji picker when clicking outside
+            document.addEventListener('click', (e) => {
+                const picker = document.getElementById('emoji-picker');
+                const emojiBtn = document.querySelector('.emoji-btn');
+                
+                if (!picker.contains(e.target) && !emojiBtn.contains(e.target)) {
+                    picker.classList.add('hidden');
+                }
+            });
+            
+            // Auto scroll to bottom on page load
+            scrollToBottom();
+        });
+    </script>
+</body>
+</html>

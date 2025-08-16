@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اسأل مصر - نسخة الأطفال | Ask Egypt - Kids Edition</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="تطبيق تعليمي تفاعلي للأطفال لاستكشاف التاريخ المصري العريق مع الشخصيات التاريخية">
+    <meta name="keywords" content="تاريخ مصر, تعليم الأطفال, الحضارة المصرية, الفراعنة, التاريخ الإسلامي">
+    <meta name="author" content="وزارة التربية والتعليم المصرية">
+    
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="اسأل مصر - نسخة الأطفال">
+    <meta property="og:description" content="اكتشف تاريخ مصر العظيم مع تطبيق تعليمي تفاعلي للأطفال">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="assets/images/app-logo.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+    <link rel="apple-touch-icon" href="assets/icons/app-icon-180.png">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap" as="style">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#5AB1E3">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="اسأل مصر">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="app-title">اسأل مصر - نسخة الأطفال</h1>
+            <div class="profile-icon" data-navigate="settings">
+                <span style="font-size: 20px;">👤</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Content will be dynamically loaded here by app.js -->
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" data-navigate="home">
+            <div class="nav-icon">🏠</div>
+            <span class="nav-label">الرئيسية</span>
+        </a>
+        <a href="#" class="nav-item" data-navigate="search">
+            <div class="nav-icon">🔍</div>
+            <span class="nav-label">البحث</span>
+        </a>
+        <a href="#" class="nav-item" data-navigate="achievements">
+            <div class="nav-icon">🏆</div>
+            <span class="nav-label">الإنجازات</span>
+        </a>
+        <a href="#" class="nav-item" data-navigate="settings">
+            <div class="nav-icon">⚙️</div>
+            <span class="nav-label">الإعدادات</span>
+        </a>
+    </nav>
+
+    <!-- Loading Indicator -->
+    <div id="loading-indicator" class="loading-spinner hidden"></div>
+
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+        
+        // Install prompt for PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Show install button or notification
+            const installBtn = document.createElement('button');
+            installBtn.className = 'btn btn-primary';
+            installBtn.innerHTML = '<span class="btn-icon">📱</span> تثبيت التطبيق';
+            installBtn.style.cssText = 'position: fixed; top: 80px; right: 16px; z-index: 1001;';
+            installBtn.onclick = () => {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                    installBtn.remove();
+                });
+            };
+            
+            document.body.appendChild(installBtn);
+            
+            // Remove button after 10 seconds
+            setTimeout(() => {
+                if (installBtn.parentNode) {
+                    installBtn.remove();
+                }
+            }, 10000);
+        });
+    </script>
+</body>
+</html>
